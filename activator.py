@@ -33,9 +33,17 @@ class Activator:
         
         key = self.key_gen.get_key(software, version)
         
+        # Для КОМПАСа создаём папку License, если её нет
         if software == "compass":
+            license_dir = os.path.join(target_path, "License")
+            if not os.path.exists(license_dir):
+                try:
+                    os.makedirs(license_dir)
+                    self.log(f"Создана папка License: {license_dir}")
+                except Exception as e:
+                    return False, f"Ошибка создания папки: {str(e)}", None
             license_filename = "COMPAS3D.LIC"
-            license_content = f"""[License]
+            license_content = f"""[COMPAS-3D License File]
 Product={software.upper()}
 Version={version}
 Key={key}
@@ -43,8 +51,10 @@ Activated={datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
 Expiry=Perpetual
 User=Administrator
 Type=Network
+Modules=All
 """
         else:
+            license_dir = target_path
             license_filename = "license.dat"
             license_content = f"""[License]
 Product={software.upper()}
@@ -55,7 +65,7 @@ Expiry=Perpetual
 User=Administrator
 """
         
-        license_file = os.path.join(target_path, license_filename)
+        license_file = os.path.join(license_dir, license_filename)
         try:
             with open(license_file, "w", encoding="utf-8") as f:
                 f.write(license_content)
@@ -67,19 +77,22 @@ User=Administrator
     def write_registry(self, software, version, key):
         self.callback("Запись в реестр...")
         try:
+            # Исправленный путь для КОМПАСа (HKLM вместо HKCU)
             if software == "compass":
-                key_path = f"SOFTWARE\\Ascon\\Kompas-3D\\License"
+                # Путь зависит от версии, но попробуем общий
+                key_path = f"SOFTWARE\\Ascon\\Kompas-3D\\{version}\\License"
             else:
                 key_path = f"SOFTWARE\\{software}\\Activation"
             
-            reg_key = winreg.CreateKey(winreg.HKEY_CURRENT_USER, key_path)
+            # Используем HKEY_LOCAL_MACHINE для глобальной активации
+            reg_key = winreg.CreateKey(winreg.HKEY_LOCAL_MACHINE, key_path)
             winreg.SetValueEx(reg_key, "LicenseStatus", 0, winreg.REG_SZ, "Activated")
             winreg.SetValueEx(reg_key, "LicenseKey", 0, winreg.REG_SZ, key)
             winreg.SetValueEx(reg_key, "Version", 0, winreg.REG_SZ, version)
             winreg.SetValueEx(reg_key, "ActivationDate", 0, winreg.REG_SZ, datetime.now().strftime("%Y-%m-%d"))
             winreg.SetValueEx(reg_key, "ExpiryDate", 0, winreg.REG_SZ, "Perpetual")
             winreg.CloseKey(reg_key)
-            return True, "Реестр обновлен"
+            return True, "Реестр обновлен (HKLM)"
         except Exception as e:
             return False, f"Ошибка реестра: {str(e)}"
     
