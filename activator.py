@@ -66,12 +66,16 @@ User=Administrator
         except Exception as e:
             return False, f"Ошибка реестра: {str(e)}"
     
-    def activate(self, software, version):
+    def activate(self, software, version, custom_path=None):
         self.log(f"Начало активации: {software} {version}")
         
-        install_path = self.find_installation(software)
-        if not install_path:
-            return False, f"Программа {software} не найдена на диске", None
+        if custom_path and os.path.exists(custom_path):
+            install_path = custom_path
+            self.log(f"Использован пользовательский путь: {install_path}")
+        else:
+            install_path = self.find_installation(software)
+            if not install_path:
+                return False, f"Программа {software} не найдена. Введите путь вручную.", None
         
         success, result = self.generate_license_file(software, version, install_path)
         if not success:

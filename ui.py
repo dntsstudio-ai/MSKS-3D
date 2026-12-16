@@ -9,7 +9,7 @@ class KeyActivatorUI:
     def __init__(self, root):
         self.root = root
         self.root.title("KeyActivator Pro")
-        self.root.geometry("550x350")
+        self.root.geometry("600x400")
         self.root.resizable(False, False)
         
         self.activator = Activator(self.update_log)
@@ -37,6 +37,16 @@ class KeyActivatorUI:
         self.version_combo = ttk.Combobox(frame_2, textvariable=self.version_var, 
                                           values=VERSIONS["mastercam"], state="readonly", width=20)
         self.version_combo.pack(side="left", padx=5)
+        
+        frame_3 = tk.Frame(header)
+        frame_3.pack(fill="x", pady=5)
+        
+        tk.Label(frame_3, text="Путь к ПО:", width=15, anchor="w").pack(side="left")
+        self.path_entry = tk.Entry(frame_3, width=50)
+        self.path_entry.pack(side="left", padx=5)
+        
+        path_label = tk.Label(frame_3, text="Пример: C:\\Program Files\\CNC Software\\Mastercam 2026", fg="gray", font=("Arial", 8))
+        path_label.pack(side="left", padx=5)
         
         btn_frame = tk.Frame(self.root)
         btn_frame.pack(pady=10)
@@ -78,15 +88,17 @@ class KeyActivatorUI:
         self.log_label.config(text="Инициализация...")
         self.key_label.config(text="")
         
-        thread = threading.Thread(target=self.run_activation)
+        custom_path = self.path_entry.get().strip() if self.path_entry.get().strip() else None
+        
+        thread = threading.Thread(target=self.run_activation, args=(custom_path,))
         thread.daemon = True
         thread.start()
     
-    def run_activation(self):
+    def run_activation(self, custom_path):
         sw = self.software_var.get()
         ver = self.version_var.get()
         
-        success, msg, key = self.activator.activate(sw, ver)
+        success, msg, key = self.activator.activate(sw, ver, custom_path)
         
         self.root.after(0, lambda: self.finish_activation(success, msg, key))
     
