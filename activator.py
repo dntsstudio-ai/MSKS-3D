@@ -1,6 +1,7 @@
 import os
 import shutil
 import winreg
+import subprocess
 from datetime import datetime
 from config import SOFTWARE_PATHS, LOG_FILE
 from key_generator import KeyGenerator
@@ -44,36 +45,26 @@ class Activator:
                 pass
         return None
     
-    def apply_patches(self, software, version, target_path):
-        self.callback("Проверка патчей...")
-        import sys
-        if getattr(sys, 'frozen', False):
-            base_dir = sys._MEIPASS
-        else:
-            base_dir = os.path.dirname(os.path.abspath(__file__))
+    def run_guardant_wizard(self, target_path):
+        self.callback("Поиск мастера лицензий Guardant...")
+        wizard_paths = [
+            os.path.join(target_path, "License", "license_wizard.exe"),
+            os.path.join(target_path, "guardant.exe"),
+            os.path.join(target_path, "License", "guardant.exe")
+        ]
         
-        patches_dir = os.path.join(base_dir, "patches", software, version)
-        
-        if os.path.exists(patches_dir):
-            self.log(f"Применяю патчи из: {patches_dir}")
-            for file in os.listdir(patches_dir):
-                src = os.path.join(patches_dir, file)
-                dst = os.path.join(target_path, file)
+        for path in wizard_paths:
+            if os.path.exists(path):
+                self.log(f"Запуск утилиты: {path}")
                 try:
-                    if os.path.exists(dst):
-                        shutil.copy2(dst, dst + ".bak")
-                    shutil.copy2(src, dst)
-                    self.log(f"Файл заменен: {dst}")
+                    subprocess.Popen(path, shell=True, creationflags=subprocess.CREATE_NEW_CONSOLE)
+                    return True
                 except Exception as e:
-                    self.log(f"Ошибка замены {dst}: {str(e)}")
-            return True
-        else:
-            self.log(f"Патчи не найдены: {patches_dir}")
-            return False
+                    self.log(f"Ошибка запуска утилиты: {str(e)}")
+        return False
     
     def create_license(self, software, version, target_path):
         self.callback("Создание файла лицензии...")
-        
         key = self.key_gen.get_key(software, version)
         
         if software == "compass":
@@ -143,7 +134,8 @@ User=Administrator
             if not install_path:
                 return False, f"Программа {software} не найдена. Введите путь вручную.", None, None
         
-        self.apply_patches(software, version, install_path)
+        if software == "compass":
+            self.run_guardant_wizard(install_path)
         
         success, key, license_path = self.create_license(software, version, install_path)
         if not success:
