@@ -20,7 +20,6 @@ class KeyActivatorUI:
         self.apply_theme()
     
     def setup_ui(self):
-        # Верхняя панель (Тема + Язык)
         top_frame = tk.Frame(self.root, height=40)
         top_frame.pack(fill="x", padx=10, pady=5)
         
@@ -36,7 +35,6 @@ class KeyActivatorUI:
         self.lang_combo.pack(side="left", padx=5)
         self.lang_combo.bind("<<ComboboxSelected>>", self.on_lang_change)
         
-        # Основной интерфейс
         self.header = tk.LabelFrame(self.root, text="", font=("Arial", 14, "bold"))
         self.header.pack(fill="x", padx=10, pady=10)
         
@@ -110,7 +108,6 @@ class KeyActivatorUI:
         self.btn_start.configure(bg=theme["btn_bg"], fg=theme["btn_fg"])
         self.label_example.configure(fg=theme["label_fg"])
         self.log_label.configure(fg=theme["label_fg"])
-        
         self.update_texts()
     
     def update_texts(self):

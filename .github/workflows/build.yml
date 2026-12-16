@@ -44,8 +44,10 @@ jobs:
           main.py
 
     - name: Install NSIS
-      run: |
-        choco install nsis -y
+      run: choco install nsis -y
+
+    - name: Add NSIS to PATH
+      run: echo "C:\Program Files\NSIS\bin" >> $env:GITHUB_PATH
 
     - name: Build Installer
       run: |
