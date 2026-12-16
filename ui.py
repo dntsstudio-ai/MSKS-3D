@@ -1,0 +1,98 @@
+import tkinter as tk
+from tkinter import ttk, messagebox
+import threading
+import os
+from activator import Activator
+from config import VERSIONS
+
+class KeyActivatorUI:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("KeyActivator Pro")
+        self.root.geometry("550x350")
+        self.root.resizable(False, False)
+        
+        self.activator = Activator(self.update_log)
+        self.setup_ui()
+    
+    def setup_ui(self):
+        header = tk.LabelFrame(self.root, text="Активация ПО", font=("Arial", 14, "bold"))
+        header.pack(fill="x", padx=10, pady=10)
+        
+        frame_1 = tk.Frame(header)
+        frame_1.pack(fill="x", pady=5)
+        
+        tk.Label(frame_1, text="Программа:", width=15, anchor="w").pack(side="left")
+        self.software_var = tk.StringVar(value="mastercam")
+        self.software_combo = ttk.Combobox(frame_1, textvariable=self.software_var, 
+                                           values=["mastercam", "compass"], state="readonly", width=20)
+        self.software_combo.pack(side="left", padx=5)
+        self.software_combo.bind("<<ComboboxSelected>>", self.on_software_change)
+        
+        frame_2 = tk.Frame(header)
+        frame_2.pack(fill="x", pady=5)
+        
+        tk.Label(frame_2, text="Версия:", width=15, anchor="w").pack(side="left")
+        self.version_var = tk.StringVar(value="2026")
+        self.version_combo = ttk.Combobox(frame_2, textvariable=self.version_var, 
+                                          values=VERSIONS["mastercam"], state="readonly", width=20)
+        self.version_combo.pack(side="left", padx=5)
+        
+        btn_frame = tk.Frame(self.root)
+        btn_frame.pack(pady=10)
+        
+        self.btn_start = tk.Button(btn_frame, text="ЗАПУСТИТЬ АКТИВАЦИЮ", command=self.start_activation, 
+                                   width=30, bg="#4CAF50", fg="white", font=("Arial", 11, "bold"))
+        self.btn_start.pack()
+        
+        progress_frame = tk.Frame(self.root)
+        progress_frame.pack(fill="x", padx=10, pady=5)
+        
+        self.progress_bar = ttk.Progressbar(progress_frame, mode='determinate', length=450)
+        self.progress_bar.pack(fill="x")
+        
+        log_frame = tk.LabelFrame(self.root, text="Статус", font=("Arial", 10))
+        log_frame.pack(fill="x", padx=10, pady=5)
+        
+        self.log_label = tk.Label(log_frame, text="Готов к работе", fg="gray", font=("Consolas", 9))
+        self.log_label.pack(pady=5)
+    
+    def on_software_change(self, event):
+        sw = self.software_var.get()
+        self.version_combo['values'] = VERSIONS[sw]
+        self.version_var.set(VERSIONS[sw][0])
+    
+    def update_log(self, text):
+        self.root.after(0, lambda: self.log_label.config(text=text))
+        self.root.after(0, lambda: self.progress_bar.step(25))
+    
+    def start_activation(self):
+        self.btn_start.config(state="disabled")
+        self.progress_bar['value'] = 0
+        self.log_label.config(text="Инициализация...")
+        
+        thread = threading.Thread(target=self.run_activation)
+        thread.daemon = True
+        thread.start()
+    
+    def run_activation(self):
+        sw = self.software_var.get()
+        ver = self.version_var.get()
+        
+        success, msg = self.activator.activate(sw, ver)
+        
+        self.root.after(0, lambda: self.finish_activation(success, msg))
+    
+    def finish_activation(self, success, msg):
+        self.progress_bar['value'] = 100
+        self.btn_start.config(state="normal")
+        self.log_label.config(text=msg)
+        
+        if "Файл занят" in msg:
+            resp = messagebox.askyesno("Ошибка", "Файл занят. Перезагрузить компьютер?", icon='warning')
+            if resp:
+                os.system("shutdown /r /t 10")
+        elif success:
+            messagebox.showinfo("Успех", "Активация завершена. Перезапустите программу.")
+        else:
+            messagebox.showwarning("Ошибка", msg)
