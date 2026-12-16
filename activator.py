@@ -1,7 +1,5 @@
 import os
-import shutil
 import winreg
-import subprocess
 from datetime import datetime
 from config import SOFTWARE_PATHS, LOG_FILE
 from key_generator import KeyGenerator
@@ -44,24 +42,6 @@ class Activator:
             except:
                 pass
         return None
-    
-    def run_guardant_wizard(self, target_path):
-        self.callback("Поиск мастера лицензий Guardant...")
-        wizard_paths = [
-            os.path.join(target_path, "License", "license_wizard.exe"),
-            os.path.join(target_path, "guardant.exe"),
-            os.path.join(target_path, "License", "guardant.exe")
-        ]
-        
-        for path in wizard_paths:
-            if os.path.exists(path):
-                self.log(f"Запуск утилиты: {path}")
-                try:
-                    subprocess.Popen(path, shell=True, creationflags=subprocess.CREATE_NEW_CONSOLE)
-                    return True
-                except Exception as e:
-                    self.log(f"Ошибка запуска утилиты: {str(e)}")
-        return False
     
     def create_license(self, software, version, target_path):
         self.callback("Создание файла лицензии...")
@@ -133,9 +113,6 @@ User=Administrator
             install_path = self.find_installation(software)
             if not install_path:
                 return False, f"Программа {software} не найдена. Введите путь вручную.", None, None
-        
-        if software == "compass":
-            self.run_guardant_wizard(install_path)
         
         success, key, license_path = self.create_license(software, version, install_path)
         if not success:

@@ -24,13 +24,13 @@ class KeyActivatorUI:
         top_frame = tk.Frame(self.root, height=40)
         top_frame.pack(fill="x", padx=10, pady=5)
         
-        tk.Label(top_frame, text="Theme:", fg="white", bg="#2b2b2b", font=("Arial", 10)).pack(side="left")
+        tk.Label(top_frame, text="Theme:", font=("Arial", 10)).pack(side="left")
         self.theme_var = tk.StringVar(value="dark")
         self.theme_combo = ttk.Combobox(top_frame, textvariable=self.theme_var, values=["light", "dark"], state="readonly", width=10)
         self.theme_combo.pack(side="left", padx=5)
         self.theme_combo.bind("<<ComboboxSelected>>", self.on_theme_change)
         
-        tk.Label(top_frame, text="Language:", fg="white", bg="#2b2b2b", font=("Arial", 10)).pack(side="left", padx=(20, 0))
+        tk.Label(top_frame, text="Language:", font=("Arial", 10)).pack(side="left", padx=(20, 0))
         self.lang_var = tk.StringVar(value="ru")
         self.lang_combo = ttk.Combobox(top_frame, textvariable=self.lang_var, values=["ru", "en"], state="readonly", width=10)
         self.lang_combo.pack(side="left", padx=5)
@@ -43,30 +43,30 @@ class KeyActivatorUI:
         self.frame_1 = tk.Frame(self.header)
         self.frame_1.pack(fill="x", pady=5)
         
-        self.label_software = tk.Label(self.frame_1, text="", width=15, anchor="w")
+        self.label_software = tk.Label(self.frame_1, text="", width=15, anchor="w", font=("Arial", 10))
         self.label_software.pack(side="left")
         self.software_var = tk.StringVar(value="mastercam")
         self.software_combo = ttk.Combobox(self.frame_1, textvariable=self.software_var, 
-                                           values=["mastercam", "compass"], state="readonly", width=20)
+                                           values=["mastercam", "compass"], state="readonly", width=20, font=("Arial", 10))
         self.software_combo.pack(side="left", padx=5)
         self.software_combo.bind("<<ComboboxSelected>>", self.on_software_change)
         
         self.frame_2 = tk.Frame(self.header)
         self.frame_2.pack(fill="x", pady=5)
         
-        self.label_version = tk.Label(self.frame_2, text="", width=15, anchor="w")
+        self.label_version = tk.Label(self.frame_2, text="", width=15, anchor="w", font=("Arial", 10))
         self.label_version.pack(side="left")
         self.version_var = tk.StringVar(value="2026")
         self.version_combo = ttk.Combobox(self.frame_2, textvariable=self.version_var, 
-                                          values=VERSIONS["mastercam"], state="readonly", width=20)
+                                          values=VERSIONS["mastercam"], state="readonly", width=20, font=("Arial", 10))
         self.version_combo.pack(side="left", padx=5)
         
         self.frame_3 = tk.Frame(self.header)
         self.frame_3.pack(fill="x", pady=5)
         
-        self.label_path = tk.Label(self.frame_3, text="", width=15, anchor="w")
+        self.label_path = tk.Label(self.frame_3, text="", width=15, anchor="w", font=("Arial", 10))
         self.label_path.pack(side="left")
-        self.path_entry = tk.Entry(self.frame_3, width=50)
+        self.path_entry = tk.Entry(self.frame_3, width=50, font=("Arial", 10))
         self.path_entry.pack(side="left", padx=5)
         
         self.label_example = tk.Label(self.frame_3, text="", fg="gray", font=("Arial", 8))
@@ -111,7 +111,6 @@ class KeyActivatorUI:
         self.label_example.configure(fg=theme["label_fg"])
         self.log_label.configure(fg=theme["label_fg"])
         
-        # Обновление текстов
         self.update_texts()
     
     def update_texts(self):
@@ -151,18 +150,11 @@ class KeyActivatorUI:
         self.key_label.config(text="")
         self.license_path_label.config(text="")
         
-        # Анимация кнопки
-        self.animate_button()
-        
         custom_path = self.path_entry.get().strip() if self.path_entry.get().strip() else None
         
         thread = threading.Thread(target=self.run_activation, args=(custom_path,))
         thread.daemon = True
         thread.start()
-    
-    def animate_button(self):
-        # Простая анимация пульсации
-        pass
     
     def run_activation(self, custom_path):
         sw = self.software_var.get()
