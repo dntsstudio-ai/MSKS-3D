@@ -26,12 +26,16 @@ jobs:
         python -m pip install --upgrade pip
         pip install pyinstaller
 
-    - name: Build Executable
+    - name: Build Executable with Hidden Imports
       run: |
         pyinstaller `
           --onefile `
           --windowed `
           --name "KeyActivator" `
+          --hidden-import ui `
+          --hidden-import activator `
+          --hidden-import config `
+          --hidden-import key_generator `
           main.py
 
     - name: Upload Artifact
