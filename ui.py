@@ -9,7 +9,7 @@ class KeyActivatorUI:
     def __init__(self, root):
         self.root = root
         self.root.title("KeyActivator Pro")
-        self.root.geometry("600x420")
+        self.root.geometry("650x450")
         self.root.resizable(False, False)
         
         self.activator = Activator(self.update_log)
