@@ -56,6 +56,12 @@ class KeyActivatorUI:
         
         self.log_label = tk.Label(log_frame, text="Готов к работе", fg="gray", font=("Consolas", 9))
         self.log_label.pack(pady=5)
+        
+        key_frame = tk.LabelFrame(self.root, text="Лицензионный ключ", font=("Arial", 10))
+        key_frame.pack(fill="x", padx=10, pady=5)
+        
+        self.key_label = tk.Label(key_frame, text="", fg="blue", font=("Consolas", 10))
+        self.key_label.pack(pady=5)
     
     def on_software_change(self, event):
         sw = self.software_var.get()
@@ -70,6 +76,7 @@ class KeyActivatorUI:
         self.btn_start.config(state="disabled")
         self.progress_bar['value'] = 0
         self.log_label.config(text="Инициализация...")
+        self.key_label.config(text="")
         
         thread = threading.Thread(target=self.run_activation)
         thread.daemon = True
@@ -79,20 +86,23 @@ class KeyActivatorUI:
         sw = self.software_var.get()
         ver = self.version_var.get()
         
-        success, msg = self.activator.activate(sw, ver)
+        success, msg, key = self.activator.activate(sw, ver)
         
-        self.root.after(0, lambda: self.finish_activation(success, msg))
+        self.root.after(0, lambda: self.finish_activation(success, msg, key))
     
-    def finish_activation(self, success, msg):
+    def finish_activation(self, success, msg, key):
         self.progress_bar['value'] = 100
         self.btn_start.config(state="normal")
         self.log_label.config(text=msg)
+        
+        if key:
+            self.key_label.config(text=key)
         
         if "Файл занят" in msg:
             resp = messagebox.askyesno("Ошибка", "Файл занят. Перезагрузить компьютер?", icon='warning')
             if resp:
                 os.system("shutdown /r /t 10")
         elif success:
-            messagebox.showinfo("Успех", "Активация завершена. Перезапустите программу.")
+            messagebox.showinfo("Успех", f"Активация завершена.\n\nКлюч: {key}\n\nПерезапустите программу.")
         else:
             messagebox.showwarning("Ошибка", msg)

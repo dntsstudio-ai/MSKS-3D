@@ -1,13 +1,14 @@
 import os
-import shutil
 import winreg
 from datetime import datetime
-from config import SOFTWARE_PATHS, PATCHES_DIR, LOG_FILE
+from config import SOFTWARE_PATHS, LOG_FILE
+from key_generator import KeyGenerator
 
 class Activator:
     def __init__(self, callback):
         self.callback = callback
         self.log_file = LOG_FILE
+        self.key_gen = KeyGenerator()
     
     def log(self, message):
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -26,58 +27,41 @@ class Activator:
                 return path
         return None
     
-    def apply_patch(self, software, version, target_path):
-        self.callback("Применение патча...")
-        patch_source = os.path.join(PATCHES_DIR, software, version)
+    def generate_license_file(self, software, version, target_path):
+        """Генерация файла лицензии"""
+        self.callback("Генерация файла лицензии...")
         
-        if not os.path.exists(patch_source):
-            return False, f"Патч для {software} {version} не найден внутри программы"
+        key = self.key_gen.get_key(software, version)
         
-        # Создаем временную папку для извлечения (если exe)
-        import tempfile
-        temp_extract_dir = tempfile.mkdtemp()
+        license_content = f"""[License]
+Product={software.upper()}
+Version={version}
+Key={key}
+Activated={datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+Expiry=Perpetual
+User=Administrator
+"""
         
+        license_file = os.path.join(target_path, "license.dat")
         try:
-            # Копируем файлы из встроенной папки в temp
-            for file in os.listdir(patch_source):
-                src = os.path.join(patch_source, file)
-                temp_dst = os.path.join(temp_extract_dir, file)
-                shutil.copy2(src, temp_dst)
-            
-            # Копируем из temp в целевую папку программы
-            for file in os.listdir(temp_extract_dir):
-                src = os.path.join(temp_extract_dir, file)
-                dst = os.path.join(target_path, file)
-                
-                if os.path.exists(dst):
-                    backup = dst + ".bak"
-                    try:
-                        shutil.copy2(dst, backup)
-                    except:
-                        pass
-                
-                try:
-                    shutil.copy2(src, dst)
-                    self.log(f"Файл заменен: {dst}")
-                except PermissionError:
-                    return False, "Файл занят. Закройте программу или перезагрузите ПК."
-                except Exception as e:
-                    return False, f"Ошибка: {str(e)}"
-            
-            return True, "Файлы успешно заменены"
-        finally:
-            # Удаляем temp папку
-            shutil.rmtree(temp_extract_dir, ignore_errors=True)
+            with open(license_file, "w", encoding="utf-8") as f:
+                f.write(license_content)
+            self.log(f"Файл лицензии создан: {license_file}")
+            return True, key
+        except Exception as e:
+            return False, f"Ошибка создания файла: {str(e)}"
     
-    def write_registry(self, software, version):
+    def write_registry(self, software, version, key):
         self.callback("Запись в реестр...")
         try:
             key_path = f"SOFTWARE\\{software}\\Activation"
-            key = winreg.CreateKey(winreg.HKEY_CURRENT_USER, key_path)
-            winreg.SetValueEx(key, "LicenseStatus", 0, winreg.REG_SZ, "Activated")
-            winreg.SetValueEx(key, "Version", 0, winreg.REG_SZ, version)
-            winreg.SetValueEx(key, "ExpiryDate", 0, winreg.REG_SZ, "Perpetual")
-            winreg.CloseKey(key)
+            reg_key = winreg.CreateKey(winreg.HKEY_CURRENT_USER, key_path)
+            winreg.SetValueEx(reg_key, "LicenseStatus", 0, winreg.REG_SZ, "Activated")
+            winreg.SetValueEx(reg_key, "LicenseKey", 0, winreg.REG_SZ, key)
+            winreg.SetValueEx(reg_key, "Version", 0, winreg.REG_SZ, version)
+            winreg.SetValueEx(reg_key, "ActivationDate", 0, winreg.REG_SZ, datetime.now().strftime("%Y-%m-%d"))
+            winreg.SetValueEx(reg_key, "ExpiryDate", 0, winreg.REG_SZ, "Perpetual")
+            winreg.CloseKey(reg_key)
             return True, "Реестр обновлен"
         except Exception as e:
             return False, f"Ошибка реестра: {str(e)}"
@@ -87,15 +71,16 @@ class Activator:
         
         install_path = self.find_installation(software)
         if not install_path:
-            return False, f"Программа {software} не найдена на диске"
+            return False, f"Программа {software} не найдена на диске", None
         
-        success, msg = self.apply_patch(software, version, install_path)
+        success, result = self.generate_license_file(software, version, install_path)
         if not success:
-            return False, msg
+            return False, result, None
         
-        success, msg = self.write_registry(software, version)
+        key = result
+        success, msg = self.write_registry(software, version, key)
         if not success:
-            return False, msg
+            return False, msg, key
         
         self.callback("Активация завершена!")
-        return True, "Лицензия активирована. Перезапустите программу."
+        return True, "Лицензия активирована. Перезапустите программу.", key

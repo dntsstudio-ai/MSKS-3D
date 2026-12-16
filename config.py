@@ -1,15 +1,11 @@
-import os
+﻿import os
 import sys
 
-# Определяем базовую директорию
 if getattr(sys, 'frozen', False):
-    # Запущено как exe (файлы в temp папке sys._MEIPASS)
     BASE_DIR = sys._MEIPASS
 else:
-    # Запущено как скрипт
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-PATCHES_DIR = os.path.join(BASE_DIR, "patches")
 LOG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "activator.log")
 
 SOFTWARE_PATHS = {
