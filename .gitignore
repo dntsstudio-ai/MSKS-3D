@@ -9,6 +9,7 @@ build/
 .env
 venv/
 activator.log
+*.spec
 
 # C extensions
 *.so
