@@ -43,12 +43,12 @@ jobs:
           --hidden-import key_generator `
           main.py
 
-    - name: Install NSIS
-      run: choco install nsis -y
+    - name: Setup NSIS
+      uses: nsis/setup-nsis@v1
 
     - name: Build Installer
       run: |
-        & 'C:\Program Files\NSIS\makensis.exe' /V1 setup.nsi
+        makensis /V1 setup.nsi
 
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
