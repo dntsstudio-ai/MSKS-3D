@@ -9,7 +9,7 @@ class KeyActivatorUI:
     def __init__(self, root):
         self.root = root
         self.root.title("KeyActivator Pro")
-        self.root.geometry("600x400")
+        self.root.geometry("600x420")
         self.root.resizable(False, False)
         
         self.activator = Activator(self.update_log)
@@ -72,6 +72,12 @@ class KeyActivatorUI:
         
         self.key_label = tk.Label(key_frame, text="", fg="blue", font=("Consolas", 10))
         self.key_label.pack(pady=5)
+        
+        path_info_frame = tk.LabelFrame(self.root, text="Путь к файлу лицензии", font=("Arial", 10))
+        path_info_frame.pack(fill="x", padx=10, pady=5)
+        
+        self.license_path_label = tk.Label(path_info_frame, text="", fg="green", font=("Consolas", 8), wraplength=550)
+        self.license_path_label.pack(pady=5)
     
     def on_software_change(self, event):
         sw = self.software_var.get()
@@ -87,6 +93,7 @@ class KeyActivatorUI:
         self.progress_bar['value'] = 0
         self.log_label.config(text="Инициализация...")
         self.key_label.config(text="")
+        self.license_path_label.config(text="")
         
         custom_path = self.path_entry.get().strip() if self.path_entry.get().strip() else None
         
@@ -98,11 +105,11 @@ class KeyActivatorUI:
         sw = self.software_var.get()
         ver = self.version_var.get()
         
-        success, msg, key = self.activator.activate(sw, ver, custom_path)
+        success, msg, key, license_path = self.activator.activate(sw, ver, custom_path)
         
-        self.root.after(0, lambda: self.finish_activation(success, msg, key))
+        self.root.after(0, lambda: self.finish_activation(success, msg, key, license_path))
     
-    def finish_activation(self, success, msg, key):
+    def finish_activation(self, success, msg, key, license_path):
         self.progress_bar['value'] = 100
         self.btn_start.config(state="normal")
         self.log_label.config(text=msg)
@@ -110,11 +117,14 @@ class KeyActivatorUI:
         if key:
             self.key_label.config(text=key)
         
+        if license_path:
+            self.license_path_label.config(text=license_path)
+        
         if "Файл занят" in msg:
             resp = messagebox.askyesno("Ошибка", "Файл занят. Перезагрузить компьютер?", icon='warning')
             if resp:
                 os.system("shutdown /r /t 10")
         elif success:
-            messagebox.showinfo("Успех", f"Активация завершена.\n\nКлюч: {key}\n\nПерезапустите программу.")
+            messagebox.showinfo("Успех", f"Активация завершена.\n\nКлюч: {key}\n\nФайл лицензии: {license_path}\n\nПерезапустите программу.")
         else:
             messagebox.showwarning("Ошибка", msg)

@@ -33,7 +33,20 @@ class Activator:
         
         key = self.key_gen.get_key(software, version)
         
-        license_content = f"""[License]
+        if software == "compass":
+            license_filename = "COMPAS3D.LIC"
+            license_content = f"""[License]
+Product={software.upper()}
+Version={version}
+Key={key}
+Activated={datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+Expiry=Perpetual
+User=Administrator
+Type=Network
+"""
+        else:
+            license_filename = "license.dat"
+            license_content = f"""[License]
 Product={software.upper()}
 Version={version}
 Key={key}
@@ -42,19 +55,23 @@ Expiry=Perpetual
 User=Administrator
 """
         
-        license_file = os.path.join(target_path, "license.dat")
+        license_file = os.path.join(target_path, license_filename)
         try:
             with open(license_file, "w", encoding="utf-8") as f:
                 f.write(license_content)
             self.log(f"Файл лицензии создан: {license_file}")
-            return True, key
+            return True, key, license_file
         except Exception as e:
-            return False, f"Ошибка создания файла: {str(e)}"
+            return False, f"Ошибка создания файла: {str(e)}", None
     
     def write_registry(self, software, version, key):
         self.callback("Запись в реестр...")
         try:
-            key_path = f"SOFTWARE\\{software}\\Activation"
+            if software == "compass":
+                key_path = f"SOFTWARE\\Ascon\\Kompas-3D\\License"
+            else:
+                key_path = f"SOFTWARE\\{software}\\Activation"
+            
             reg_key = winreg.CreateKey(winreg.HKEY_CURRENT_USER, key_path)
             winreg.SetValueEx(reg_key, "LicenseStatus", 0, winreg.REG_SZ, "Activated")
             winreg.SetValueEx(reg_key, "LicenseKey", 0, winreg.REG_SZ, key)
@@ -75,16 +92,16 @@ User=Administrator
         else:
             install_path = self.find_installation(software)
             if not install_path:
-                return False, f"Программа {software} не найдена. Введите путь вручную.", None
+                return False, f"Программа {software} не найдена. Введите путь вручную.", None, None
         
-        success, result = self.generate_license_file(software, version, install_path)
+        success, result, license_path = self.generate_license_file(software, version, install_path)
         if not success:
-            return False, result, None
+            return False, result, None, None
         
         key = result
         success, msg = self.write_registry(software, version, key)
         if not success:
-            return False, msg, key
+            return False, msg, key, license_path
         
         self.callback("Активация завершена!")
-        return True, "Лицензия активирована. Перезапустите программу.", key
+        return True, f"Лицензия активирована. Файл создан: {license_path}", key, license_path
