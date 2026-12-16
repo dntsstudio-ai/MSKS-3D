@@ -19,7 +19,7 @@ class KeyGenerator:
         }
     
     def generate_key(self, software, version):
-        """Генерация ключа по алгоритму"""
+        """Р“РµРЅРµСЂР°С†РёСЏ РєР»СЋС‡Р° РїРѕ Р°Р»РіРѕСЂРёС‚РјСѓ"""
         base = f"{software}_{version}_{datetime.now().strftime('%Y%m%d')}"
         hash_val = hashlib.sha256(base.encode()).hexdigest()[:16].upper()
         
@@ -27,13 +27,13 @@ class KeyGenerator:
         return "-".join(parts)
     
     def get_key(self, software, version):
-        """Получение ключа для версии"""
+        """РџРѕР»СѓС‡РµРЅРёРµ РєР»СЋС‡Р° РґР»СЏ РІРµСЂСЃРёРё"""
         if software in self.license_keys and version in self.license_keys[software]:
             return random.choice(self.license_keys[software][version])
         return self.generate_key(software, version)
     
     def validate_key(self, key):
-        """Валидация формата ключа"""
+        """Р’Р°Р»РёРґР°С†РёСЏ С„РѕСЂРјР°С‚Р° РєР»СЋС‡Р°"""
         if len(key) != 23:
             return False
         parts = key.split("-")

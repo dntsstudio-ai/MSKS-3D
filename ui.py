@@ -16,13 +16,13 @@ class KeyActivatorUI:
         self.setup_ui()
     
     def setup_ui(self):
-        header = tk.LabelFrame(self.root, text="Активация ПО", font=("Arial", 14, "bold"))
+        header = tk.LabelFrame(self.root, text="РђРєС‚РёРІР°С†РёСЏ РџРћ", font=("Arial", 14, "bold"))
         header.pack(fill="x", padx=10, pady=10)
         
         frame_1 = tk.Frame(header)
         frame_1.pack(fill="x", pady=5)
         
-        tk.Label(frame_1, text="Программа:", width=15, anchor="w").pack(side="left")
+        tk.Label(frame_1, text="РџСЂРѕРіСЂР°РјРјР°:", width=15, anchor="w").pack(side="left")
         self.software_var = tk.StringVar(value="mastercam")
         self.software_combo = ttk.Combobox(frame_1, textvariable=self.software_var, 
                                            values=["mastercam", "compass"], state="readonly", width=20)
@@ -32,7 +32,7 @@ class KeyActivatorUI:
         frame_2 = tk.Frame(header)
         frame_2.pack(fill="x", pady=5)
         
-        tk.Label(frame_2, text="Версия:", width=15, anchor="w").pack(side="left")
+        tk.Label(frame_2, text="Р’РµСЂСЃРёСЏ:", width=15, anchor="w").pack(side="left")
         self.version_var = tk.StringVar(value="2026")
         self.version_combo = ttk.Combobox(frame_2, textvariable=self.version_var, 
                                           values=VERSIONS["mastercam"], state="readonly", width=20)
@@ -41,7 +41,7 @@ class KeyActivatorUI:
         btn_frame = tk.Frame(self.root)
         btn_frame.pack(pady=10)
         
-        self.btn_start = tk.Button(btn_frame, text="ЗАПУСТИТЬ АКТИВАЦИЮ", command=self.start_activation, 
+        self.btn_start = tk.Button(btn_frame, text="Р—РђРџРЈРЎРўРРўР¬ РђРљРўРР’РђР¦РР®", command=self.start_activation, 
                                    width=30, bg="#4CAF50", fg="white", font=("Arial", 11, "bold"))
         self.btn_start.pack()
         
@@ -51,13 +51,13 @@ class KeyActivatorUI:
         self.progress_bar = ttk.Progressbar(progress_frame, mode='determinate', length=450)
         self.progress_bar.pack(fill="x")
         
-        log_frame = tk.LabelFrame(self.root, text="Статус", font=("Arial", 10))
+        log_frame = tk.LabelFrame(self.root, text="РЎС‚Р°С‚СѓСЃ", font=("Arial", 10))
         log_frame.pack(fill="x", padx=10, pady=5)
         
-        self.log_label = tk.Label(log_frame, text="Готов к работе", fg="gray", font=("Consolas", 9))
+        self.log_label = tk.Label(log_frame, text="Р“РѕС‚РѕРІ Рє СЂР°Р±РѕС‚Рµ", fg="gray", font=("Consolas", 9))
         self.log_label.pack(pady=5)
         
-        key_frame = tk.LabelFrame(self.root, text="Лицензионный ключ", font=("Arial", 10))
+        key_frame = tk.LabelFrame(self.root, text="Р›РёС†РµРЅР·РёРѕРЅРЅС‹Р№ РєР»СЋС‡", font=("Arial", 10))
         key_frame.pack(fill="x", padx=10, pady=5)
         
         self.key_label = tk.Label(key_frame, text="", fg="blue", font=("Consolas", 10))
@@ -75,7 +75,7 @@ class KeyActivatorUI:
     def start_activation(self):
         self.btn_start.config(state="disabled")
         self.progress_bar['value'] = 0
-        self.log_label.config(text="Инициализация...")
+        self.log_label.config(text="РРЅРёС†РёР°Р»РёР·Р°С†РёСЏ...")
         self.key_label.config(text="")
         
         thread = threading.Thread(target=self.run_activation)
@@ -98,11 +98,11 @@ class KeyActivatorUI:
         if key:
             self.key_label.config(text=key)
         
-        if "Файл занят" in msg:
-            resp = messagebox.askyesno("Ошибка", "Файл занят. Перезагрузить компьютер?", icon='warning')
+        if "Р¤Р°Р№Р» Р·Р°РЅСЏС‚" in msg:
+            resp = messagebox.askyesno("РћС€РёР±РєР°", "Р¤Р°Р№Р» Р·Р°РЅСЏС‚. РџРµСЂРµР·Р°РіСЂСѓР·РёС‚СЊ РєРѕРјРїСЊСЋС‚РµСЂ?", icon='warning')
             if resp:
                 os.system("shutdown /r /t 10")
         elif success:
-            messagebox.showinfo("Успех", f"Активация завершена.\n\nКлюч: {key}\n\nПерезапустите программу.")
+            messagebox.showinfo("РЈСЃРїРµС…", f"РђРєС‚РёРІР°С†РёСЏ Р·Р°РІРµСЂС€РµРЅР°.\n\nРљР»СЋС‡: {key}\n\nРџРµСЂРµР·Р°РїСѓСЃС‚РёС‚Рµ РїСЂРѕРіСЂР°РјРјСѓ.")
         else:
-            messagebox.showwarning("Ошибка", msg)
+            messagebox.showwarning("РћС€РёР±РєР°", msg)

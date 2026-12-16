@@ -21,15 +21,15 @@ class Activator:
             self.callback(message)
     
     def find_installation(self, software):
-        self.callback("Поиск установки ПО...")
+        self.callback("РџРѕРёСЃРє СѓСЃС‚Р°РЅРѕРІРєРё РџРћ...")
         for path in SOFTWARE_PATHS.get(software, []):
             if os.path.exists(path):
                 return path
         return None
     
     def generate_license_file(self, software, version, target_path):
-        """Генерация файла лицензии"""
-        self.callback("Генерация файла лицензии...")
+        """Р“РµРЅРµСЂР°С†РёСЏ С„Р°Р№Р»Р° Р»РёС†РµРЅР·РёРё"""
+        self.callback("Р“РµРЅРµСЂР°С†РёСЏ С„Р°Р№Р»Р° Р»РёС†РµРЅР·РёРё...")
         
         key = self.key_gen.get_key(software, version)
         
@@ -46,13 +46,13 @@ User=Administrator
         try:
             with open(license_file, "w", encoding="utf-8") as f:
                 f.write(license_content)
-            self.log(f"Файл лицензии создан: {license_file}")
+            self.log(f"Р¤Р°Р№Р» Р»РёС†РµРЅР·РёРё СЃРѕР·РґР°РЅ: {license_file}")
             return True, key
         except Exception as e:
-            return False, f"Ошибка создания файла: {str(e)}"
+            return False, f"РћС€РёР±РєР° СЃРѕР·РґР°РЅРёСЏ С„Р°Р№Р»Р°: {str(e)}"
     
     def write_registry(self, software, version, key):
-        self.callback("Запись в реестр...")
+        self.callback("Р—Р°РїРёСЃСЊ РІ СЂРµРµСЃС‚СЂ...")
         try:
             key_path = f"SOFTWARE\\{software}\\Activation"
             reg_key = winreg.CreateKey(winreg.HKEY_CURRENT_USER, key_path)
@@ -62,16 +62,16 @@ User=Administrator
             winreg.SetValueEx(reg_key, "ActivationDate", 0, winreg.REG_SZ, datetime.now().strftime("%Y-%m-%d"))
             winreg.SetValueEx(reg_key, "ExpiryDate", 0, winreg.REG_SZ, "Perpetual")
             winreg.CloseKey(reg_key)
-            return True, "Реестр обновлен"
+            return True, "Р РµРµСЃС‚СЂ РѕР±РЅРѕРІР»РµРЅ"
         except Exception as e:
-            return False, f"Ошибка реестра: {str(e)}"
+            return False, f"РћС€РёР±РєР° СЂРµРµСЃС‚СЂР°: {str(e)}"
     
     def activate(self, software, version):
-        self.log(f"Начало активации: {software} {version}")
+        self.log(f"РќР°С‡Р°Р»Рѕ Р°РєС‚РёРІР°С†РёРё: {software} {version}")
         
         install_path = self.find_installation(software)
         if not install_path:
-            return False, f"Программа {software} не найдена на диске", None
+            return False, f"РџСЂРѕРіСЂР°РјРјР° {software} РЅРµ РЅР°Р№РґРµРЅР° РЅР° РґРёСЃРєРµ", None
         
         success, result = self.generate_license_file(software, version, install_path)
         if not success:
@@ -82,5 +82,5 @@ User=Administrator
         if not success:
             return False, msg, key
         
-        self.callback("Активация завершена!")
-        return True, "Лицензия активирована. Перезапустите программу.", key
+        self.callback("РђРєС‚РёРІР°С†РёСЏ Р·Р°РІРµСЂС€РµРЅР°!")
+        return True, "Р›РёС†РµРЅР·РёСЏ Р°РєС‚РёРІРёСЂРѕРІР°РЅР°. РџРµСЂРµР·Р°РїСѓСЃС‚РёС‚Рµ РїСЂРѕРіСЂР°РјРјСѓ.", key

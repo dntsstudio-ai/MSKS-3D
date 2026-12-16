@@ -1,4 +1,4 @@
-﻿import os
+import os
 import sys
 
 if getattr(sys, 'frozen', False):
