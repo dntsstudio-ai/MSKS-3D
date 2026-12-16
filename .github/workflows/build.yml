@@ -46,12 +46,9 @@ jobs:
     - name: Install NSIS
       run: choco install nsis -y
 
-    - name: Add NSIS to PATH
-      run: echo "C:\Program Files\NSIS\bin" >> $env:GITHUB_PATH
-
     - name: Build Installer
       run: |
-        makensis /V1 setup.nsi
+        & 'C:\Program Files\NSIS\makensis.exe' /V1 setup.nsi
 
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
