@@ -28,11 +28,11 @@ jobs:
 
     - name: Build Executable with Embedded Patches
       run: |
-        pyinstaller ^
-          --onefile ^
-          --windowed ^
-          --name "KeyActivator" ^
-          --add-data "patches;patches" ^
+        pyinstaller `
+          --onefile `
+          --windowed `
+          --name "KeyActivator" `
+          --add-data "patches;patches" `
           main.py
 
     - name: Upload Artifact
